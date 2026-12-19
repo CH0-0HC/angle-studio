@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Angle Studio · 3D 相机视角工作台</title>
+  <meta name="description" content="Angle Studio — 本地 Qwen-Image-Edit-2511 3D 相机视角工作台">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232dd4bf'/%3E%3Cpath d='M8 12.5h3l1.4-2.2h7.2L21 12.5h3v10H8z' fill='none' stroke='%23042f2e' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17' r='3.2' fill='none' stroke='%23042f2e' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header class="appbar">
+  <a class="brand" href="/" aria-label="Angle Studio">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none"><rect x="4" y="9" width="24" height="17" rx="5" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="17.5" r="4.2" stroke="currentColor" stroke-width="2"/><path d="M11.5 9l1.8-2.6h5.4L20.5 9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </span>
+    <span class="brand-text">
+      <strong>Angle Studio</strong>
+      <span class="brand-sub" data-i18n="brandSub">Qwen-Image-Edit-2511 · 3D 相机视角工作台</span>
+    </span>
+  </a>
+
+  <div class="appbar-right">
+    <span class="status-pill" id="comfy-status" data-state="checking" title="ComfyUI">
+      <i class="dot"></i><span id="comfy-status-text">检测 ComfyUI…</span>
+    </span>
+    <div class="segmented" id="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" class="active">中文</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <button type="button" class="icon-btn" id="theme-toggle" aria-label="切换深浅主题" title="切换深浅主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 019.8 4a8.4 8.4 0 1010.2 10.2z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="workspace">
+
+  <!-- ================= 左：输入 + 机位参数 ================= -->
+  <section class="panel panel-input" aria-label="Input and camera controls">
+    <div class="panel-title-row">
+      <h2 data-i18n="inputTitle">输入图片</h2>
+      <span class="hint" data-i18n="inputTip">主体清晰、背景简单效果最好</span>
+    </div>
+
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload image">
+      <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <div class="dz-empty" id="dz-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4.2 4.2M12 4l4.2 4.2"/><path d="M4 15v3.2A1.8 1.8 0 005.8 20h12.4a1.8 1.8 0 001.8-1.8V15"/></svg>
+        <p class="dz-main" data-i18n="dropMain">拖放图片到此处，或点击上传</p>
+        <p class="dz-sub" data-i18n="dropSub">支持 JPG / PNG / WebP</p>
+      </div>
+      <div class="dz-preview hidden" id="dz-preview">
+        <img id="input-preview" alt="">
+        <div class="dz-bar">
+          <span class="dz-name" id="input-name"></span>
+          <button type="button" class="btn-ghost" id="btn-replace" data-i18n="replace">更换</button>
+          <button type="button" class="btn-ghost" id="btn-remove" data-i18n="remove">移除</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-title-row">
+      <h2 data-i18n="presetTitle">快捷机位</h2>
+    </div>
+    <div class="preset-grid" id="preset-grid"></div>
+
+    <div class="panel-title-row">
+      <h2 data-i18n="cameraTitle">相机参数</h2>
+    </div>
+    <div class="controls">
+      <div class="ctrl">
+        <div class="ctrl-head"><label for="az-range" data-i18n="azLabel">方位角</label><output id="az-value">0°</output></div>
+        <input type="range" id="az-range" min="-180" max="180" step="1" value="0">
+        <div class="ctrl-ticks"><span>-180°</span><span>-90°</span><span>0°</span><span>+90°</span><span>+180°</span></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><label for="el-range" data-i18n="elLabel">仰角</label><output id="el-value">0°</output></div>
+        <input type="range" id="el-range" min="-30" max="60" step="1" value="0">
+        <div class="ctrl-ticks"><span>-30°</span><span>0°</span><span>+30°</span><span>+60°</span></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><label for="dist-range" data-i18n="distLabel">拍摄距离</label><output id="dist-value">1.00</output></div>
+        <input type="range" id="dist-range" min="0.6" max="1.4" step="0.05" value="1">
+        <div class="ctrl-ticks ctrl-ticks-3"><span data-i18n="distNear">特写</span><span data-i18n="distMid">中景</span><span data-i18n="distFar">远景</span></div>
+      </div>
+    </div>
+
+    <div class="prompt-card">
+      <div class="prompt-head">
+        <span class="prompt-label" data-i18n="promptTitle">LoRA 提示词</span>
+        <button type="button" class="btn-ghost btn-copy" id="btn-copy" data-i18n="copy">复制</button>
+      </div>
+      <code id="prompt-text">&lt;sks&gt; front view eye-level shot medium shot</code>
+      <div class="effective-row">
+        <span data-i18n="effectiveLabel">实际生效档位</span>
+        <b id="effective-text">正面 0° · 平视 0° · 中景 1.0</b>
+      </div>
+    </div>
+
+    <details class="advanced" id="advanced">
+      <summary data-i18n="advTitle">高级设置</summary>
+      <div class="adv-grid">
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="steps-range" data-i18n="stepsLabel">推理步数</label><output id="steps-value">4</output></div>
+          <input type="range" id="steps-range" min="1" max="12" step="1" value="4">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="cfg-range" data-i18n="cfgLabel">引导系数 CFG</label><output id="cfg-value">1.0</output></div>
+          <input type="range" id="cfg-range" min="1" max="6" step="0.1" value="1">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><label for="seed-input" data-i18n="seedLabel">随机种子</label></div>
+          <div class="seed-row">
+            <input type="number" id="seed-input" placeholder="随机" min="0" step="1">
+            <label class="check"><input type="checkbox" id="seed-random" checked><span data-i18n="seedRandom">每次随机</span></label>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <button type="button" class="btn-primary" id="generate-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6-4.6-1.7 4.6-1.7z"/><path d="M18.6 15.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
+      <span data-i18n="generate">生成新视角</span>
+    </button>
+  </section>
+
+  <!-- ================= 中：3D 机位台 ================= -->
+  <section class="panel panel-stage" aria-label="3D camera stage">
+    <div class="panel-title-row">
+      <h2 data-i18n="stageTitle">3D 机位台</h2>
+      <div class="pose-chips">
+        <span class="chip"><em data-i18n="chipAz">方位</em><b id="chip-az">0°</b></span>
+        <span class="chip"><em data-i18n="chipEl">仰角</em><b id="chip-el">0°</b></span>
+        <span class="chip"><em data-i18n="chipDist">距离</em><b id="chip-dist">1.00</b></span>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="stage-canvas" aria-label="3D camera stage"></canvas>
+      <div class="stage-hint" id="stage-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V6.5a1.6 1.6 0 013.2 0V11m0 0V4.8a1.6 1.6 0 013.2 0V11m0 0V6.2a1.6 1.6 0 013.2 0v7.6c0 3.4-2.6 6.2-6 6.2h-.9c-2.3 0-4.2-1.2-5.3-3.1L4 13.7c-.6-1-.3-2 .5-2.4.8-.4 1.8-.1 2.4.8L8 14z"/></svg>
+        <span data-i18n="stageHint">按住拖动旋转 · 上下调整俯仰 · 滚轮调整距离</span>
+      </div>
+      <button type="button" class="stage-reset" id="btn-reset" data-i18n="reset">重置视角</button>
+      <div class="stage-prompt"><code id="stage-prompt-text">&lt;sks&gt; front view eye-level shot medium shot</code></div>
+    </div>
+
+    <div class="stage-foot">
+      <span class="legend"><i class="lg lg-az"></i><span data-i18n="legendAz">方位环</span></span>
+      <span class="legend"><i class="lg lg-el"></i><span data-i18n="legendEl">俯仰弧</span></span>
+      <span class="legend"><i class="lg lg-dist"></i><span data-i18n="legendDist">距离线</span></span>
+    </div>
+  </section>
+
+  <!-- ================= 右：输出 ================= -->
+  <section class="panel panel-output" aria-label="Output">
+    <div class="panel-title-row">
+      <h2 data-i18n="outputTitle">输出结果</h2>
+      <span class="hint" id="output-meta"></span>
+    </div>
+
+    <div class="output-box" id="output-box">
+      <div class="out-empty" id="out-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.6" cy="9.6" r="1.6"/><path d="M4 17l4.8-4.6 3.4 3.2 2.8-2.6L20 17"/></svg>
+        <p class="out-empty-title" data-i18n="outEmptyTitle">生成结果会显示在这里</p>
+        <p class="out-empty-sub" data-i18n="outEmptySub">选好机位后点击「生成新视角」，约 1 分钟出图</p>
+      </div>
+
+      <div class="out-loading hidden" id="out-loading">
+        <div class="shimmer"></div>
+        <div class="loading-info">
+          <div class="loading-row"><span id="loading-label" data-i18n="loadingLabel">ComfyUI 正在生成…</span><b id="loading-elapsed">0s</b></div>
+          <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+          <p class="loading-sub" data-i18n="loadingSub">Lightning 4 步采样，本机约 40–90 秒</p>
+        </div>
+      </div>
+
+      <div class="out-error hidden" id="out-error">
+        <p id="out-error-text"></p>
+      </div>
+
+      <div class="out-result hidden" id="out-result">
+        <button type="button" class="out-media" id="output-media" aria-label="点击放大预览">
+          <img id="output-img" alt="generated result">
+          <span class="zoom-hint" data-i18n="zoomHint">点击放大</span>
+        </button>
+        <div class="out-result-bar">
+          <span class="out-prompt" id="out-prompt"></span>
+          <a class="btn-ghost" id="btn-download" download="angle-studio.png" data-i18n="download">下载</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="history-block">
+      <div class="panel-title-row">
+        <h3 data-i18n="historyTitle">最近生成</h3>
+        <button type="button" class="btn-ghost" id="btn-clear-history" data-i18n="clearHistory">清空</button>
+      </div>
+      <div class="history-strip" id="history-strip">
+        <p class="history-empty" id="history-empty" data-i18n="historyEmpty">还没有记录</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footnote">
+  <span data-i18n="footNote">Angle Studio · 全部在本机运行 · Qwen-Image-Edit-2511 + fal Multiple-Angles LoRA</span>
+</footer>
+
+<div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true">
+  <button type="button" class="lightbox-close" id="lightbox-close" aria-label="关闭预览">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <img class="lightbox-img" id="lightbox-img" alt="preview">
+  <div class="lightbox-caption">
+    <code id="lightbox-prompt"></code>
+    <span id="lightbox-meta"></span>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/three.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

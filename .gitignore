@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyi
+.venv/
+.env
+
+# 旧 ModelScope 仓库历史备份（仅本地保留）
+.git-modelscope-backup/
+
+# 本地模型与解压产物（体积大，不进 Git）
+diffusers/
+diffusers.zip
+*.safetensors
+models/
+*.part
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
