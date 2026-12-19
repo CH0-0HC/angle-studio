@@ -107,11 +107,21 @@
       zoomHint: "点击放大",
       lightboxHint: "点击图片切换 1:1 原尺寸 · 点击空白处或按 Esc 关闭",
       closePreview: "关闭预览",
+      apiTitle: "API 接口",
+      apiSub: "在脚本或其他程序里通过 HTTP 调用同一套后端",
+      apiBase: "服务地址",
+      apiSchema: "OpenAPI 描述",
+      apiEpHealth: "服务与 ComfyUI 状态",
+      apiEpGenerate: "提交出图任务（multipart：image、azimuth、elevation、distance、steps、cfg，可选 seed）→ task_id",
+      apiEpTask: "查询任务：status、progress、elapsed、prompt、seed、pose、error",
+      apiEpImage: "任务完成后获取结果 PNG",
+      apiClose: "关闭 API 弹窗",
       historyTitle: "最近生成",
       clearHistory: "清空",
       historyEmpty: "还没有记录",
       footNote: "Angle Studio · 全部在本机运行 · Qwen-Image-Edit-2511 + fal Multiple-Angles LoRA",
       toastCopied: "提示词已复制",
+      toastApiCopied: "代码已复制",
       toastNoImage: "请先上传一张图片",
       toastBadFile: "请选择图片文件（JPG / PNG / WebP）",
       toastTooBig: "图片太大（上限 20MB）",
@@ -172,11 +182,21 @@
       zoomHint: "Click to zoom",
       lightboxHint: "Click the image to toggle 1:1 · click outside or press Esc to close",
       closePreview: "Close preview",
+      apiTitle: "API access",
+      apiSub: "Call the same local backend over HTTP from your own scripts",
+      apiBase: "Base URL",
+      apiSchema: "OpenAPI schema",
+      apiEpHealth: "Server and ComfyUI status",
+      apiEpGenerate: "Submit a generation job (multipart: image, azimuth, elevation, distance, steps, cfg, optional seed) → task_id",
+      apiEpTask: "Poll a job: status, progress, elapsed, prompt, seed, pose, error",
+      apiEpImage: "Download the result PNG once done",
+      apiClose: "Close API dialog",
       historyTitle: "Recent",
       clearHistory: "Clear",
       historyEmpty: "No results yet",
       footNote: "Angle Studio · 100% local · Qwen-Image-Edit-2511 + fal Multiple-Angles LoRA",
       toastCopied: "Prompt copied",
+      toastApiCopied: "Code copied",
       toastNoImage: "Upload an image first",
       toastBadFile: "Pick an image file (JPG / PNG / WebP)",
       toastTooBig: "Image is too large (max 20 MB)",
@@ -593,6 +613,12 @@
     comfyStatusText: $("#comfy-status-text"),
     langSwitch: $("#lang-switch"),
     themeToggle: $("#theme-toggle"),
+    apiBtn: $("#api-btn"),
+    apiModal: $("#api-modal"),
+    apiClose: $("#api-close"),
+    apiBaseUrl: $("#api-base-url"),
+    apiCode: $("#api-code"),
+    apiCopy: $("#api-copy"),
     dropzone: $("#dropzone"),
     fileInput: $("#file-input"),
     dzEmpty: $("#dz-empty"),
@@ -660,6 +686,7 @@
     history: [],
     activeHistoryId: null,
     current: null,
+    apiTab: "python",
   };
 
   const t = (key) => I18N[state.lang][key];
@@ -902,7 +929,104 @@
     el.lightbox.classList.toggle("zoomed");
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeLightbox();
+    if (e.key === "Escape") {
+      if (!el.apiModal.classList.contains("hidden")) closeApiModal();
+      else closeLightbox();
+    }
+  });
+
+  // ---------------------------------------------------------------------
+  // API 接口弹窗：展示服务地址、接口列表与可复制的 Python / cURL 示例
+  // ---------------------------------------------------------------------
+  const API_SNIPPETS = {
+    python: (base) => `import time, requests
+
+BASE = "${base}"
+
+with open("input.png", "rb") as f:
+    r = requests.post(f"{BASE}/api/generate", files={"image": ("input.png", f, "image/png")}, data={
+        "azimuth": 90,        # -180 ~ +180
+        "elevation": 0,       # -30 ~ +60
+        "distance": 1.0,      # 0.6 ~ 1.4
+        "steps": 4, "cfg": 1.0,
+    }, timeout=60)
+r.raise_for_status()
+task_id = r.json()["task_id"]
+
+while True:
+    task = requests.get(f"{BASE}/api/tasks/{task_id}", timeout=15).json()
+    if task["status"] == "done":
+        img = requests.get(f"{BASE}/api/tasks/{task_id}/image", timeout=60)
+        open("output.png", "wb").write(img.content)
+        print("saved output.png |", task["prompt"])
+        break
+    if task["status"] == "error":
+        raise SystemExit(task["error"])
+    print(f'{task["progress"]}%  {task["elapsed"]}s')
+    time.sleep(1)`,
+    curl: (base) => `# 1) submit a generation job
+curl -F "image=@input.png" -F "azimuth=90" -F "elevation=0" -F "distance=1.0" \\
+     -F "steps=4" -F "cfg=1.0" ${base}/api/generate
+# => {"task_id":"ab12cd34ef56"}
+
+# 2) poll the task until "status": "done"
+curl ${base}/api/tasks/ab12cd34ef56
+
+# 3) download the result image
+curl -o output.png ${base}/api/tasks/ab12cd34ef56/image
+
+# health check
+curl ${base}/api/health`,
+  };
+
+  function renderApiSnippet() {
+    const base = window.location.origin;
+    el.apiBaseUrl.textContent = base;
+    el.apiModal.querySelectorAll(".api-tab-btns button").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === state.apiTab);
+    });
+    el.apiCode.textContent = (API_SNIPPETS[state.apiTab] || API_SNIPPETS.python)(base);
+  }
+
+  function openApiModal() {
+    closeLightbox();
+    renderApiSnippet();
+    el.apiModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    el.apiClose.focus();
+  }
+
+  function closeApiModal() {
+    if (el.apiModal.classList.contains("hidden")) return;
+    el.apiModal.classList.add("hidden");
+    document.body.style.overflow = "";
+    el.apiBtn.focus();
+  }
+
+  el.apiBtn.addEventListener("click", openApiModal);
+  el.apiClose.addEventListener("click", closeApiModal);
+  el.apiModal.addEventListener("click", (e) => {
+    if (e.target === el.apiModal) closeApiModal();
+  });
+  el.apiModal.querySelectorAll(".api-tab-btns button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.apiTab = btn.dataset.tab;
+      renderApiSnippet();
+    });
+  });
+  el.apiCopy.addEventListener("click", async () => {
+    const text = el.apiCode.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (err) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    toast(t("toastApiCopied"));
   });
 
   function updateLoadingUI(elapsed, progress) {
@@ -1092,6 +1216,7 @@
     el.seedInput.placeholder = t("seedPh");
     el.outMedia.setAttribute("aria-label", t("zoomHint"));
     el.lightboxClose.setAttribute("aria-label", t("closePreview"));
+    el.apiClose.setAttribute("aria-label", t("apiClose"));
     $$("#lang-switch button").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
     localStorage.setItem(LANG_KEY, state.lang);
 

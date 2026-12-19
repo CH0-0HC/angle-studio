@@ -90,12 +90,15 @@
 
 ## HTTP API
 
+页面右上角的 **API** 按钮会弹出接口说明与可复制的 Python / cURL 示例；机器可读的 OpenAPI 描述在 `/openapi.json`。
+
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | `GET` | `/api/health` | 服务与 ComfyUI 状态 |
 | `POST` | `/api/generate` | multipart：`image`（文件）、`azimuth`、`elevation`、`distance`、`steps`、`cfg`、`seed`（可选）→ `{task_id}` |
 | `GET` | `/api/tasks/{id}` | 任务状态：`status`（queued/running/done/error）、`progress`、`elapsed`、`prompt`、`seed`、`pose`、`error` |
 | `GET` | `/api/tasks/{id}/image` | 任务结果 PNG |
+| `GET` | `/openapi.json` | OpenAPI 3.1 接口描述 |
 
 ```bash
 curl -F "image=@demo.png" -F "azimuth=-90" -F "elevation=30" -F "distance=1.4" http://127.0.0.1:7860/api/generate

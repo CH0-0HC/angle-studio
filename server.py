@@ -18,7 +18,7 @@ import core
 BASE_DIR = Path(__file__).resolve().parent
 WEB_DIR = BASE_DIR / "web"
 
-app = FastAPI(title="Angle Studio", docs_url=None, redoc_url=None)
+app = FastAPI(title="Angle Studio", openapi_url="/openapi.json", docs_url=None, redoc_url=None)
 
 _tasks: dict = {}
 _lock = threading.Lock()

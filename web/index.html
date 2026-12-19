@@ -29,6 +29,10 @@
       <button type="button" data-lang="zh" class="active">中文</button>
       <button type="button" data-lang="en">EN</button>
     </div>
+    <button type="button" class="api-btn" id="api-btn" title="API">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 7L4 12l4.5 5M15.5 7L20 12l-4.5 5M13.5 5l-3 14"/></svg>
+      <span>API</span>
+    </button>
     <button type="button" class="icon-btn" id="theme-toggle" aria-label="切换深浅主题" title="切换深浅主题">
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg>
       <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 019.8 4a8.4 8.4 0 1010.2 10.2z"/></svg>
@@ -218,6 +222,42 @@
   <div class="lightbox-caption">
     <code id="lightbox-prompt"></code>
     <span id="lightbox-meta"></span>
+  </div>
+</div>
+
+<div class="modal hidden" id="api-modal" role="dialog" aria-modal="true" aria-labelledby="api-title">
+  <div class="api-panel">
+    <div class="api-head">
+      <div>
+        <h3 id="api-title" data-i18n="apiTitle">API 接口</h3>
+        <p data-i18n="apiSub">在脚本或其他程序里通过 HTTP 调用同一套后端</p>
+      </div>
+      <button type="button" class="api-close" id="api-close" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="api-base">
+      <span data-i18n="apiBase">服务地址</span>
+      <code id="api-base-url">http://127.0.0.1:7860</code>
+      <a id="api-schema-link" href="/openapi.json" target="_blank" rel="noreferrer" data-i18n="apiSchema">OpenAPI 描述</a>
+    </div>
+
+    <div class="api-endpoints">
+      <div class="api-ep"><span class="method get">GET</span><code>/api/health</code><span class="api-ep-desc" data-i18n="apiEpHealth">服务与 ComfyUI 状态</span></div>
+      <div class="api-ep"><span class="method post">POST</span><code>/api/generate</code><span class="api-ep-desc" data-i18n="apiEpGenerate">提交出图任务（multipart：image、azimuth、elevation、distance、steps、cfg，可选 seed）→ task_id</span></div>
+      <div class="api-ep"><span class="method get">GET</span><code>/api/tasks/{task_id}</code><span class="api-ep-desc" data-i18n="apiEpTask">查询任务：status、progress、elapsed、prompt、seed、pose、error</span></div>
+      <div class="api-ep"><span class="method get">GET</span><code>/api/tasks/{task_id}/image</code><span class="api-ep-desc" data-i18n="apiEpImage">任务完成后获取结果 PNG</span></div>
+    </div>
+
+    <div class="api-tabs">
+      <div class="api-tab-btns" role="tablist">
+        <button type="button" class="active" data-tab="python">Python</button>
+        <button type="button" data-tab="curl">cURL</button>
+      </div>
+      <button type="button" class="btn-ghost" id="api-copy" data-i18n="copy">复制</button>
+    </div>
+    <pre class="api-code"><code id="api-code"></code></pre>
   </div>
 </div>
 
