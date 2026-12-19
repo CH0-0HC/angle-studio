@@ -17,6 +17,7 @@
 - **输出体验**：骨架加载 + 进度条 + 计时、点击输出图全屏预览（再点图片切换 1:1 原尺寸，Esc / 点空白关闭）、最近生成缩略图（点击回看 / 清空）、下载、一键复制提示词
 - **双语 + 双主题**：中文 / EN、深色 / 浅色主题，一键切换并本地记忆
 - **响应式布局**：桌面三栏 → 平板两栏 → 手机单栏
+- **两种推理后端**：本地 ComfyUI（默认，免费离线）或 fal.ai 云端 API（`IMAGE_BACKEND=fal` + `FAL_KEY`，**无需本地显卡和 30GB 模型**，托管的就是同一个 Multiple-Angles LoRA）
 - **简单 HTTP API**：FastAPI 后端解耦，可自行接其他前端或服务
 
 ## 工作方式
@@ -79,6 +80,32 @@
 | `COMFYUI_URL` | `http://127.0.0.1:8188` | ComfyUI 服务地址 |
 | `COMFYUI_DIR` | 自动探测 | 启动脚本用来定位 ComfyUI |
 | `ANGLE_UNET` | 见 `core.py` | 自定义主模型文件名 |
+| `IMAGE_BACKEND` | `local` | 推理后端：`local`（本地 ComfyUI）或 `fal`（fal.ai 云端） |
+| `FAL_KEY` | 空 | 云端模式必填：fal.ai API Key |
+| `FAL_ENDPOINT` | `fal-ai/qwen-image-edit-2511-multiple-angles` | 云端模型端点 |
+| `FAL_API_BASE` | `https://queue.fal.run` | fal 队列 API 地址（走代理/网关时修改） |
+
+### 云端模式（无需本地显卡和模型）
+
+没有 NVIDIA 显卡、不想下载 30GB 模型、或想把项目部署到普通服务器给其他人用时，用 fal.ai 托管的 `fal-ai/qwen-image-edit-2511-multiple-angles` 端点（fal 官方托管的就是这个 Multiple-Angles LoRA）：
+
+1. 在 <https://fal.ai> 注册账号并创建 API Key，模型页：<https://fal.ai/models/fal-ai/qwen-image-edit-2511-multiple-angles>
+2. 设置环境变量并启动（**不需要安装 ComfyUI，也不需要下载任何模型**）：
+
+   Windows：
+   ```bat
+   set IMAGE_BACKEND=fal
+   set FAL_KEY=你的fal_key
+   start_local.bat
+   ```
+   Linux / macOS：
+   ```bash
+   IMAGE_BACKEND=fal FAL_KEY=你的fal_key ./start.sh
+   ```
+   也可以直接 `IMAGE_BACKEND=fal FAL_KEY=... python server.py` 后打开 <http://127.0.0.1:7860>。
+
+3. 页面右上角状态胶囊显示「云端 API 就绪」；高级设置里「推理步数 / 引导系数」会隐藏（云端用 fal 默认参数），角度直接以连续值传给云端（`horizontal_angle` / `vertical_angle` / `zoom`），不再需要吸附到 96 档。
+4. 说明：云端模式按 fal 定价计费、图片会上传到 fal 服务器、默认开启 fal 的内容安全审核；介意隐私或想免费离线使用请用本地模式。未配置 `FAL_KEY` 时状态会显示「云端 API 未配置」并给出提示。
 
 ## 使用说明
 
@@ -94,7 +121,7 @@
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| `GET` | `/api/health` | 服务与 ComfyUI 状态 |
+| `GET` | `/api/health` | 服务、当前后端与就绪状态：`{backend, ready, comfyui, comfyui_url}` |
 | `POST` | `/api/generate` | multipart：`image`（文件）、`azimuth`、`elevation`、`distance`、`steps`、`cfg`、`seed`（可选）→ `{task_id}` |
 | `GET` | `/api/tasks/{id}` | 任务状态：`status`（queued/running/done/error）、`progress`、`elapsed`、`prompt`、`seed`、`pose`、`error` |
 | `GET` | `/api/tasks/{id}/image` | 任务结果 PNG |
@@ -120,7 +147,7 @@ docs/screenshots/    README 截图
 
 - **为什么角度要吸附？** fal 的 Multiple-Angles LoRA 按 96 个离散机位训练（8 方位 × 4 仰角 × 3 景别），提示词只有离散 token（`front view` / `low-angle shot` / `close-up` 等）。界面可以连续无极，但真正出图只能落在最近的 96 档之一。
 - **仰角为什么不能到 ±180°？** 仰角的物理范围是 −90°（正下方仰拍）~ +90°（正上方俯拍），不存在 −180°；而且该 LoRA 只训练了 −30° / 0° / 30° / 60° 四档，超出部分没有对应 token，会被吸附到两端档位。
-- **显存不够 / 想让别人直接用？** 可以用更狠的 GGUF 量化（如 Q4 约 12GB，需 ComfyUI-GGUF 插件，更慢且细节略降）；或把后端接到云端 GPU / fal API（前端不变，改 `core.py` 里调用的推理地址即可）。
+- **显存不够 / 想让别人直接用？** 用云端模式即可：`IMAGE_BACKEND=fal` + `FAL_KEY`（见上文「云端模式」），不需要显卡和本地模型，前端完全一样；也可以自己租云端 GPU 跑 ComfyUI，把 `COMFYUI_URL` 指过去。本地想省显存可用 GGUF 量化（如 Q4 约 12GB，需 ComfyUI-GGUF 插件，更慢且细节略降）。
 - **为什么需要 ComfyUI？** 8GB 显存能跑 20B fp8 模型靠的是 ComfyUI 的动态显存换页；本项目负责机位台、提示词与任务调度。
 - 生成内容的使用责任由使用者承担，请勿用于侵权、滥用真人肖像或违法用途。
 
@@ -142,3 +169,4 @@ docs/screenshots/    README 截图
 - **Deps**: `python -m venv .venv && .venv/Scripts/pip install -r requirements.txt` (Windows) or `.venv/bin/pip install -r requirements.txt`.
 - **Run**: double-click `start_local.bat` (set `COMFYUI_DIR` if ComfyUI is not auto-detected), or `./start.sh` on Linux/macOS, or start ComfyUI then run `python server.py`. Open <http://127.0.0.1:7860>.
 - **Controls**: drag the 3D stage (horizontal = azimuth, vertical = elevation, wheel = distance) or use the continuous sliders. The "Effective pose" row shows the nearest LoRA pose (8×4×3 = 96 poses) that will actually be sent on generate.
+- **Cloud mode (no GPU / no models)**: set `IMAGE_BACKEND=fal` and `FAL_KEY=<your fal.ai key>`, then run `start_local.bat` / `./start.sh` / `python server.py`. Requests go to fal.ai's hosted `fal-ai/qwen-image-edit-2511-multiple-angles` endpoint; local ComfyUI and model downloads are not needed.

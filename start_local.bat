@@ -8,6 +8,9 @@ set "APP_URL=http://127.0.0.1:7860"
 set "PY=%APP_DIR%\.venv\Scripts\python.exe"
 if not exist "%PY%" set "PY=python"
 
+rem Cloud mode (IMAGE_BACKEND=fal): no local ComfyUI or models needed
+if /i "%IMAGE_BACKEND%"=="fal" goto comfy_ready
+
 rem --- 1) ComfyUI ---
 curl -s -o nul --max-time 2 "%COMFY_URL%/system_stats"
 if not errorlevel 1 goto comfy_ready
@@ -20,6 +23,9 @@ if not defined COMFY_DIR for %%D in ("%APP_DIR%\..\ComfyUI" "%APP_DIR%\ComfyUI" 
 if not defined COMFY_DIR (
   echo ComfyUI was not found. Install ComfyUI, then set COMFYUI_DIR, e.g.:
   echo    set COMFYUI_DIR=D:\ComfyUI
+  echo Or use the cloud backend ^(no local GPU or models needed^):
+  echo    set IMAGE_BACKEND=fal
+  echo    set FAL_KEY=your_fal_key
   echo and run this script again.
   pause
   exit /b 1

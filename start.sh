@@ -11,8 +11,8 @@ PY="$APP_DIR/.venv/bin/python"
 
 is_up() { curl -sf -o /dev/null --max-time 2 "$1"; }
 
-# --- 1) ComfyUI ---
-if ! is_up "$COMFY_URL/system_stats"; then
+# --- 1) ComfyUI (skipped in cloud mode: IMAGE_BACKEND=fal) ---
+if [ "${IMAGE_BACKEND:-local}" != "fal" ] && ! is_up "$COMFY_URL/system_stats"; then
   COMFY_DIR="${COMFYUI_DIR:-}"
   if [ -z "$COMFY_DIR" ]; then
     for d in "$APP_DIR/../ComfyUI" "$APP_DIR/ComfyUI" "$HOME/ComfyUI" "/opt/ComfyUI"; do
@@ -21,6 +21,7 @@ if ! is_up "$COMFY_URL/system_stats"; then
   fi
   if [ -z "$COMFY_DIR" ]; then
     echo "ComfyUI was not found. Install it, then run: COMFYUI_DIR=/path/to/ComfyUI ./start.sh"
+    echo "Or use the cloud backend: IMAGE_BACKEND=fal FAL_KEY=your_key ./start.sh"
     exit 1
   fi
   COMFY_PY="$COMFY_DIR/.venv/bin/python"

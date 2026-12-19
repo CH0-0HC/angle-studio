@@ -116,6 +116,16 @@
       apiEpTask: "查询任务：status、progress、elapsed、prompt、seed、pose、error",
       apiEpImage: "任务完成后获取结果 PNG",
       apiClose: "关闭 API 弹窗",
+      apiBackend: "后端",
+      apiBackendLocal: "本地 ComfyUI",
+      apiBackendCloud: "fal.ai 云端",
+      statusCloudChecking: "检测云端 API…",
+      statusCloudReady: "云端 API 就绪",
+      statusCloudMissing: "云端 API 未配置",
+      loadingLabelCloud: "云端 API 正在生成…",
+      loadingSubCloud: "fal.ai 托管推理，通常约 10–30 秒",
+      toastNoCloud: "云端 API 未配置：请设置环境变量 FAL_KEY 后重启",
+      errCloud: "云端 API 请求被拒绝：请检查 FAL_KEY 或账户额度",
       historyTitle: "最近生成",
       clearHistory: "清空",
       historyEmpty: "还没有记录",
@@ -191,6 +201,16 @@
       apiEpTask: "Poll a job: status, progress, elapsed, prompt, seed, pose, error",
       apiEpImage: "Download the result PNG once done",
       apiClose: "Close API dialog",
+      apiBackend: "Backend",
+      apiBackendLocal: "Local ComfyUI",
+      apiBackendCloud: "fal.ai cloud",
+      statusCloudChecking: "Checking cloud API…",
+      statusCloudReady: "Cloud API ready",
+      statusCloudMissing: "Cloud API not configured",
+      loadingLabelCloud: "Cloud API is generating…",
+      loadingSubCloud: "Hosted on fal.ai — usually 10–30 s",
+      toastNoCloud: "Cloud API is not configured — set FAL_KEY and restart",
+      errCloud: "Cloud API request rejected — check FAL_KEY or account credits",
       historyTitle: "Recent",
       clearHistory: "Clear",
       historyEmpty: "No results yet",
@@ -667,7 +687,10 @@
     lightboxPrompt: $("#lightbox-prompt"),
     lightboxMeta: $("#lightbox-meta"),
     loadingElapsed: $("#loading-elapsed"),
+    loadingLabel: $("#loading-label"),
+    loadingSub: $("#loading-sub"),
     progressFill: $("#progress-fill"),
+    apiBackend: $("#api-backend"),
     historyStrip: $("#history-strip"),
     historyEmpty: $("#history-empty"),
     btnClearHistory: $("#btn-clear-history"),
@@ -682,7 +705,8 @@
     inputDataUrl: null,
     busy: false,
     taskId: null,
-    comfyOnline: null,
+    online: null,
+    backend: "local",
     history: [],
     activeHistoryId: null,
     current: null,
@@ -982,6 +1006,8 @@ curl ${base}/api/health`,
   function renderApiSnippet() {
     const base = window.location.origin;
     el.apiBaseUrl.textContent = base;
+    const cloud = state.backend === "fal";
+    el.apiBackend.textContent = `${t("apiBackend")}: ${t(cloud ? "apiBackendCloud" : "apiBackendLocal")}`;
     el.apiModal.querySelectorAll(".api-tab-btns button").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.tab === state.apiTab);
     });
@@ -1065,27 +1091,37 @@ curl ${base}/api/health`,
   // 健康检查
   // ---------------------------------------------------------------------
   function renderStatus() {
-    if (state.comfyOnline === null) {
+    const cloud = state.backend === "fal";
+    if (state.online === null) {
       el.comfyStatus.dataset.state = "checking";
-      el.comfyStatusText.textContent = t("statusChecking");
-    } else if (state.comfyOnline) {
+      el.comfyStatusText.textContent = t(cloud ? "statusCloudChecking" : "statusChecking");
+    } else if (state.online) {
       el.comfyStatus.dataset.state = "online";
-      el.comfyStatusText.textContent = t("statusOnline");
+      el.comfyStatusText.textContent = t(cloud ? "statusCloudReady" : "statusOnline");
     } else {
       el.comfyStatus.dataset.state = "offline";
-      el.comfyStatusText.textContent = t("statusOffline");
+      el.comfyStatusText.textContent = t(cloud ? "statusCloudMissing" : "statusOffline");
     }
+  }
+
+  function syncBackendUI() {
+    const cloud = state.backend === "fal";
+    document.body.classList.toggle("backend-fal", cloud);
+    el.loadingLabel.textContent = t(cloud ? "loadingLabelCloud" : "loadingLabel");
+    el.loadingSub.textContent = t(cloud ? "loadingSubCloud" : "loadingSub");
+    renderStatus();
   }
 
   async function refreshHealth() {
     try {
       const res = await fetch("/api/health", { cache: "no-store" });
       const data = await res.json();
-      state.comfyOnline = Boolean(data.comfyui);
+      state.backend = data.backend === "fal" ? "fal" : "local";
+      state.online = state.backend === "fal" ? Boolean(data.ready) : Boolean(data.comfyui);
     } catch (err) {
-      state.comfyOnline = false;
+      state.online = false;
     }
-    renderStatus();
+    syncBackendUI();
   }
 
   // ---------------------------------------------------------------------
@@ -1154,8 +1190,8 @@ curl ${base}/api/health`,
       toast(t("toastNoImage"));
       return;
     }
-    if (state.comfyOnline === false) {
-      toast(t("toastNoComfy"));
+    if (state.online === false) {
+      toast(t(state.backend === "fal" ? "toastNoCloud" : "toastNoComfy"));
       return;
     }
 
@@ -1176,7 +1212,7 @@ curl ${base}/api/health`,
     try {
       const res = await fetch("/api/generate", { method: "POST", body: form });
       if (res.status === 503) {
-        failGeneration(t("errOffline"));
+        failGeneration(t(state.backend === "fal" ? "errCloud" : "errOffline"));
         refreshHealth();
         return;
       }
@@ -1221,7 +1257,7 @@ curl ${base}/api/health`,
     localStorage.setItem(LANG_KEY, state.lang);
 
     renderPresets();
-    renderStatus();
+    syncBackendUI();
     renderHistory();
     setTheme(state.theme);
     if (state.busy) el.generateBtn.querySelector("span").textContent = t("generating");

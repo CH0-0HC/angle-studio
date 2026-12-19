@@ -51,7 +51,7 @@ def _run_task(task_id, image_bytes, azimuth, elevation, distance, steps, cfg, se
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "comfyui": core.comfyui_online(), "comfyui_url": core.COMFYUI_URL}
+    return {"ok": True, **core.backend_status()}
 
 
 @app.post("/api/generate")
@@ -67,8 +67,8 @@ async def generate(
     data = await image.read()
     if not data:
         raise HTTPException(status_code=400, detail="empty image file")
-    if not core.comfyui_online():
-        raise HTTPException(status_code=503, detail="comfyui offline")
+    if not core.backend_status()["ready"]:
+        raise HTTPException(status_code=503, detail="backend not ready")
 
     task_id = uuid.uuid4().hex[:12]
     with _lock:

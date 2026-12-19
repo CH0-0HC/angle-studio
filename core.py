@@ -3,6 +3,7 @@
 提示词词表（front view / low-angle shot 等）来自 fal 的 Multiple-Angles LoRA 模型卡，
 是 LoRA 训练时约定的触发格式；其余逻辑为本项目实现。
 """
+import base64
 import os
 import random
 import time
@@ -11,6 +12,12 @@ import uuid
 import requests
 
 COMFYUI_URL = os.environ.get("COMFYUI_URL", "http://127.0.0.1:8188").rstrip("/")
+
+# 推理后端：local = 本地 ComfyUI（默认）；fal = fal.ai 托管的 Multiple Angles 接口（无需本地显卡/模型）
+IMAGE_BACKEND = os.environ.get("IMAGE_BACKEND", "local").strip().lower()
+FAL_KEY = os.environ.get("FAL_KEY", "").strip()
+FAL_ENDPOINT = os.environ.get("FAL_ENDPOINT", "fal-ai/qwen-image-edit-2511-multiple-angles").strip()
+FAL_API_BASE = os.environ.get("FAL_API_BASE", "https://queue.fal.run").rstrip("/")
 
 # 本地 ComfyUI 模型目录（E:\ComfyUI\ComfyUI\ComfyUI\models）中的文件名
 MODEL_UNET = os.environ.get(
@@ -110,11 +117,112 @@ def comfyui_online(timeout=2.0):
         return False
 
 
+def backend_status():
+    """当前推理后端的状态，供 /api/health 与前端展示。"""
+    if IMAGE_BACKEND == "fal":
+        return {
+            "backend": "fal",
+            "ready": bool(FAL_KEY),
+            "comfyui": None,
+            "comfyui_url": COMFYUI_URL,
+        }
+    online = comfyui_online()
+    return {"backend": "local", "ready": online, "comfyui": online, "comfyui_url": COMFYUI_URL}
+
+
+def _generate_fal(image_bytes, azimuth=0.0, elevation=0.0, distance=1.0, seed=None, on_progress=None, timeout=1800):
+    """调用 fal.ai 托管的 Qwen-Image-Edit-2511 Multiple Angles 接口（无需本地模型）。
+
+    fal 接口直接接受连续角度（horizontal_angle / vertical_angle / zoom），因此不做档位吸附。
+    """
+    if not FAL_KEY:
+        raise ComfyUIError("未配置云端 API：请设置环境变量 FAL_KEY（fal.ai API Key）后重启服务")
+
+    az = ((float(azimuth) % 360.0) + 360.0) % 360.0
+    el = min(60.0, max(-30.0, float(elevation)))
+    dist = min(1.4, max(0.6, float(distance)))
+    zoom = round(5.0 + (1.0 - dist) * 12.5, 2)  # fal: 0=远景, 5=中景, 10=特写，与我们的距离系数对齐
+    seed = random.randint(0, 2**31 - 1) if seed is None else int(seed)
+
+    payload = {
+        "image_urls": ["data:image/png;base64," + base64.b64encode(image_bytes).decode("ascii")],
+        "horizontal_angle": round(az, 1),
+        "vertical_angle": round(el, 1),
+        "zoom": zoom,
+        "lora_scale": 1.0,
+        "num_images": 1,
+        "output_format": "png",
+        "seed": seed,
+    }
+    headers = {"Authorization": f"Key {FAL_KEY}", "Content-Type": "application/json"}
+    base = f"{FAL_API_BASE}/{FAL_ENDPOINT}"
+
+    def report(value):
+        if on_progress:
+            on_progress(value)
+
+    try:
+        submit = requests.post(base, headers=headers, json=payload, timeout=60)
+    except requests.RequestException as exc:
+        raise ComfyUIError(f"无法连接 fal.ai：{exc}") from exc
+    if submit.status_code in (401, 403):
+        raise ComfyUIError("fal.ai 鉴权失败：请检查 FAL_KEY 是否正确")
+    if submit.status_code >= 400:
+        raise ComfyUIError(f"fal.ai 拒绝了请求（HTTP {submit.status_code}）：{submit.text[:300]}")
+
+    info = submit.json()
+    request_id = info.get("request_id")
+    status_url = info.get("status_url") or f"{base}/requests/{request_id}/status"
+    response_url = info.get("response_url") or f"{base}/requests/{request_id}"
+
+    started = time.time()
+    report(0.08)
+    while time.time() - started < timeout:
+        try:
+            state_resp = requests.get(status_url, headers=headers, timeout=20)
+        except requests.RequestException as exc:
+            raise ComfyUIError(f"读取云端任务状态失败：{exc}") from exc
+        if state_resp.status_code >= 400:
+            raise ComfyUIError(f"读取云端任务状态失败（HTTP {state_resp.status_code}）")
+        state = state_resp.json().get("status")
+        if state == "COMPLETED":
+            try:
+                done = requests.get(response_url, headers=headers, timeout=60)
+            except requests.RequestException as exc:
+                raise ComfyUIError(f"获取云端结果失败：{exc}") from exc
+            if done.status_code >= 400:
+                raise ComfyUIError(f"获取云端结果失败（HTTP {done.status_code}）：{done.text[:300]}")
+            result = done.json()
+            images = result.get("images") or []
+            if not images:
+                raise ComfyUIError("云端任务完成但没有返回图片")
+            try:
+                image_resp = requests.get(images[0]["url"], timeout=120)
+                image_resp.raise_for_status()
+            except requests.RequestException as exc:
+                raise ComfyUIError(f"下载云端结果图片失败：{exc}") from exc
+            report(1.0)
+            return {
+                "image": image_resp.content,
+                "prompt": result.get("prompt") or build_prompt(az, el, dist),
+                "seed": result.get("seed", seed),
+                "pose": {"azimuth": round(az, 1), "elevation": round(el, 1), "distance": round(dist, 2)},
+            }
+        if state in ("FAILED", "ERROR", "CANCELLED"):
+            raise ComfyUIError(f"云端生成失败：{state}")
+        elapsed = time.time() - started
+        report(min(0.9, 0.08 + elapsed / 20.0 * 0.8))
+        time.sleep(1.0)
+    raise ComfyUIError("等待云端 API 出图超时")
+
+
 def generate_view(image_bytes, azimuth=0.0, elevation=0.0, distance=1.0, steps=4, cfg=1.0, seed=None, on_progress=None, timeout=1800):
-    """上传原图到 ComfyUI 并生成指定机位的新视角图。
+    """按 IMAGE_BACKEND 选择本地 ComfyUI 或 fal.ai 云端生成指定机位的新视角图。
 
     返回 dict: image(bytes) / prompt / seed / pose{azimuth, elevation, distance}
     """
+    if IMAGE_BACKEND == "fal":
+        return _generate_fal(image_bytes, azimuth, elevation, distance, seed, on_progress, timeout)
     az, el, dist = normalize_pose(azimuth, elevation, distance)
     prompt = build_prompt(az, el, dist)
     seed = random.randint(0, 2**31 - 1) if seed is None else int(seed)

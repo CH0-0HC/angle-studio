@@ -107,11 +107,11 @@
     <details class="advanced" id="advanced">
       <summary data-i18n="advTitle">高级设置</summary>
       <div class="adv-grid">
-        <div class="ctrl">
+        <div class="ctrl ctrl-fal-local">
           <div class="ctrl-head"><label for="steps-range" data-i18n="stepsLabel">推理步数</label><output id="steps-value">4</output></div>
           <input type="range" id="steps-range" min="1" max="12" step="1" value="4">
         </div>
-        <div class="ctrl">
+        <div class="ctrl ctrl-fal-local">
           <div class="ctrl-head"><label for="cfg-range" data-i18n="cfgLabel">引导系数 CFG</label><output id="cfg-value">1.0</output></div>
           <input type="range" id="cfg-range" min="1" max="6" step="0.1" value="1">
         </div>
@@ -178,7 +178,7 @@
         <div class="loading-info">
           <div class="loading-row"><span id="loading-label" data-i18n="loadingLabel">ComfyUI 正在生成…</span><b id="loading-elapsed">0s</b></div>
           <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
-          <p class="loading-sub" data-i18n="loadingSub">Lightning 4 步采样，本机约 40–90 秒</p>
+          <p class="loading-sub" id="loading-sub" data-i18n="loadingSub">Lightning 4 步采样，本机约 40–90 秒</p>
         </div>
       </div>
 
@@ -240,6 +240,7 @@
     <div class="api-base">
       <span data-i18n="apiBase">服务地址</span>
       <code id="api-base-url">http://127.0.0.1:7860</code>
+      <span class="api-backend" id="api-backend"></span>
       <a id="api-schema-link" href="/openapi.json" target="_blank" rel="noreferrer" data-i18n="apiSchema">OpenAPI 描述</a>
     </div>
 
