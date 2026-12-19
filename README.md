@@ -90,22 +90,23 @@
 没有 NVIDIA 显卡、不想下载 30GB 模型、或想把项目部署到普通服务器给其他人用时，用 fal.ai 托管的 `fal-ai/qwen-image-edit-2511-multiple-angles` 端点（fal 官方托管的就是这个 Multiple-Angles LoRA）：
 
 1. 在 <https://fal.ai> 注册账号并创建 API Key，模型页：<https://fal.ai/models/fal-ai/qwen-image-edit-2511-multiple-angles>
-2. 设置环境变量并启动（**不需要安装 ComfyUI，也不需要下载任何模型**）：
+2. **在页面里填 Key（推荐，不用改环境变量、不用重启）**：启动应用后，点右上角 **⚙ 齿轮** 或直接点状态胶囊，打开「推理设置」→ 后端选「fal.ai 云端」→ 粘贴 API Key → 点「保存」，立即生效。
+   - Key 只保存在本机用户目录 `~/.angle-studio/config.json`（可用环境变量 `ANGLE_STUDIO_CONFIG` 改路径），不会写入仓库，页面接口也只会返回“是否已配置”、不会把 Key 回传给浏览器；下次启动自动沿用，优先级高于环境变量。
+   - 也可以继续用环境变量方式（适合无界面 / 服务器部署，**不需要安装 ComfyUI，也不需要下载任何模型**）：
 
-   Windows：
-   ```bat
-   set IMAGE_BACKEND=fal
-   set FAL_KEY=你的fal_key
-   start_local.bat
-   ```
-   Linux / macOS：
-   ```bash
-   IMAGE_BACKEND=fal FAL_KEY=你的fal_key ./start.sh
-   ```
-   也可以直接 `IMAGE_BACKEND=fal FAL_KEY=... python server.py` 后打开 <http://127.0.0.1:7860>。
-
-3. 页面右上角状态胶囊显示「云端 API 就绪」；高级设置里「推理步数 / 引导系数」会隐藏（云端用 fal 默认参数），角度直接以连续值传给云端（`horizontal_angle` / `vertical_angle` / `zoom`），不再需要吸附到 96 档。
-4. 说明：云端模式按 fal 定价计费、图片会上传到 fal 服务器、默认开启 fal 的内容安全审核；介意隐私或想免费离线使用请用本地模式。未配置 `FAL_KEY` 时状态会显示「云端 API 未配置」并给出提示。
+     Windows：
+     ```bat
+     set IMAGE_BACKEND=fal
+     set FAL_KEY=你的fal_key
+     start_local.bat
+     ```
+     Linux / macOS：
+     ```bash
+     IMAGE_BACKEND=fal FAL_KEY=你的fal_key ./start.sh
+     ```
+     或直接 `IMAGE_BACKEND=fal FAL_KEY=... python server.py` 后打开 <http://127.0.0.1:7860>。
+3. 切换成功后页面右上角状态胶囊显示「云端 API 就绪」；高级设置里「推理步数 / 引导系数」会隐藏（云端用 fal 默认参数），角度直接以连续值传给云端（`horizontal_angle` / `vertical_angle` / `zoom`），不再需要吸附到 96 档。
+4. 说明：云端模式按 fal 定价计费、图片会上传到 fal 服务器、默认开启 fal 的内容安全审核；介意隐私或想免费离线使用请用本地模式。未配置 Key 时状态会显示「云端 API 未配置」，此时点「生成」会自动弹出设置窗口让你填写。
 
 ## 使用说明
 
@@ -117,7 +118,7 @@
 
 ## HTTP API
 
-页面右上角的 **API** 按钮会弹出接口说明与可复制的 Python / cURL 示例；机器可读的 OpenAPI 描述在 `/openapi.json`。
+以下是后端 HTTP 接口（页面本身也通过它们工作，可用脚本直接调用）；机器可读的 OpenAPI 描述在 `/openapi.json`。
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
@@ -125,6 +126,8 @@
 | `POST` | `/api/generate` | multipart：`image`（文件）、`azimuth`、`elevation`、`distance`、`steps`、`cfg`、`seed`（可选）→ `{task_id}` |
 | `GET` | `/api/tasks/{id}` | 任务状态：`status`（queued/running/done/error）、`progress`、`elapsed`、`prompt`、`seed`、`pose`、`error` |
 | `GET` | `/api/tasks/{id}/image` | 任务结果 PNG |
+| `GET` | `/api/settings` | 当前后端与是否已配置 Key（不返回 Key 本身） |
+| `POST` | `/api/settings` | JSON：`backend`（`local`/`fal`）、`fal_key`（可选，留空保持不变）、`clear_fal_key`（可选）→ 保存并立即生效 |
 | `GET` | `/openapi.json` | OpenAPI 3.1 接口描述 |
 
 ```bash

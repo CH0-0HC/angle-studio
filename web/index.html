@@ -22,16 +22,15 @@
   </a>
 
   <div class="appbar-right">
-    <span class="status-pill" id="comfy-status" data-state="checking" title="ComfyUI">
+    <button type="button" class="status-pill" id="comfy-status" data-state="checking" title="推理设置">
       <i class="dot"></i><span id="comfy-status-text">检测 ComfyUI…</span>
-    </span>
+    </button>
     <div class="segmented" id="lang-switch" role="group" aria-label="Language">
       <button type="button" data-lang="zh" class="active">中文</button>
       <button type="button" data-lang="en">EN</button>
     </div>
-    <button type="button" class="api-btn" id="api-btn" title="API">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 7L4 12l4.5 5M15.5 7L20 12l-4.5 5M13.5 5l-3 14"/></svg>
-      <span>API</span>
+    <button type="button" class="icon-btn" id="settings-btn" aria-label="推理设置" title="推理设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 15a1.7 1.7 0 00.33 1.86l.06.06a2 2 0 11-2.82 2.82l-.06-.06a1.7 1.7 0 00-1.86-.33 1.7 1.7 0 00-1.03 1.55V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1.12-1.55 1.7 1.7 0 00-1.86.33l-.06.06a2 2 0 11-2.82-2.82l.06-.06a1.7 1.7 0 00.33-1.86 1.7 1.7 0 00-1.55-1.03H3a2 2 0 110-4h.12a1.7 1.7 0 001.55-1.12 1.7 1.7 0 00-.33-1.86l-.06-.06a2 2 0 112.82-2.82l.06.06a1.7 1.7 0 001.86.33h.08a1.7 1.7 0 001.03-1.55V3a2 2 0 114 0v.09a1.7 1.7 0 001.03 1.55 1.7 1.7 0 001.86-.33l.06-.06a2 2 0 112.82 2.82l-.06.06a1.7 1.7 0 00-.33 1.86v.08a1.7 1.7 0 001.55 1.03H21a2 2 0 110 4h-.12a1.7 1.7 0 00-1.55 1.03z"/></svg>
     </button>
     <button type="button" class="icon-btn" id="theme-toggle" aria-label="切换深浅主题" title="切换深浅主题">
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg>
@@ -225,40 +224,42 @@
   </div>
 </div>
 
-<div class="modal hidden" id="api-modal" role="dialog" aria-modal="true" aria-labelledby="api-title">
-  <div class="api-panel">
+<div class="modal hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="api-panel settings-panel">
     <div class="api-head">
       <div>
-        <h3 id="api-title" data-i18n="apiTitle">API 接口</h3>
-        <p data-i18n="apiSub">在脚本或其他程序里通过 HTTP 调用同一套后端</p>
+        <h3 id="settings-title" data-i18n="settingsTitle">推理设置</h3>
+        <p data-i18n="settingsSub">选择本地 ComfyUI 或 fal.ai 云端生成，保存后立即生效</p>
       </div>
-      <button type="button" class="api-close" id="api-close" aria-label="关闭">
+      <button type="button" class="api-close" id="settings-close" aria-label="关闭设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
 
-    <div class="api-base">
-      <span data-i18n="apiBase">服务地址</span>
-      <code id="api-base-url">http://127.0.0.1:7860</code>
-      <span class="api-backend" id="api-backend"></span>
-      <a id="api-schema-link" href="/openapi.json" target="_blank" rel="noreferrer" data-i18n="apiSchema">OpenAPI 描述</a>
-    </div>
-
-    <div class="api-endpoints">
-      <div class="api-ep"><span class="method get">GET</span><code>/api/health</code><span class="api-ep-desc" data-i18n="apiEpHealth">服务与 ComfyUI 状态</span></div>
-      <div class="api-ep"><span class="method post">POST</span><code>/api/generate</code><span class="api-ep-desc" data-i18n="apiEpGenerate">提交出图任务（multipart：image、azimuth、elevation、distance、steps、cfg，可选 seed）→ task_id</span></div>
-      <div class="api-ep"><span class="method get">GET</span><code>/api/tasks/{task_id}</code><span class="api-ep-desc" data-i18n="apiEpTask">查询任务：status、progress、elapsed、prompt、seed、pose、error</span></div>
-      <div class="api-ep"><span class="method get">GET</span><code>/api/tasks/{task_id}/image</code><span class="api-ep-desc" data-i18n="apiEpImage">任务完成后获取结果 PNG</span></div>
-    </div>
-
-    <div class="api-tabs">
-      <div class="api-tab-btns" role="tablist">
-        <button type="button" class="active" data-tab="python">Python</button>
-        <button type="button" data-tab="curl">cURL</button>
+    <div class="set-block">
+      <div class="set-label" data-i18n="settingsBackend">推理后端</div>
+      <div class="segmented set-seg" id="backend-switch" role="group">
+        <button type="button" data-backend="local" class="active">本地 ComfyUI</button>
+        <button type="button" data-backend="fal">fal.ai 云端</button>
       </div>
-      <button type="button" class="btn-ghost" id="api-copy" data-i18n="copy">复制</button>
+      <p class="set-hint" id="backend-hint"></p>
     </div>
-    <pre class="api-code"><code id="api-code"></code></pre>
+
+    <div class="set-block" id="fal-key-block">
+      <div class="set-label" data-i18n="settingsFalKey">fal.ai API Key</div>
+      <div class="key-row">
+        <input type="password" id="fal-key-input" autocomplete="off" spellcheck="false" placeholder="fal_...">
+        <button type="button" class="btn-ghost" id="fal-key-toggle">显示</button>
+        <button type="button" class="btn-ghost" id="fal-key-clear">清除</button>
+      </div>
+      <p class="set-hint" id="fal-key-status"></p>
+      <p class="set-hint" data-i18n="keyStorageHint">Key 只保存在本机用户目录（~/.angle-studio/config.json），不会上传或写入仓库</p>
+    </div>
+
+    <div class="set-actions">
+      <span class="set-saved hidden" id="settings-saved" data-i18n="saved">已保存</span>
+      <button type="button" class="btn-primary set-save" id="settings-save" data-i18n="saveSettings">保存</button>
+    </div>
   </div>
 </div>
 

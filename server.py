@@ -2,6 +2,7 @@
 
 启动：.venv\\Scripts\\python.exe server.py    （默认 http://127.0.0.1:7860，可用环境变量 PORT 覆盖）
 """
+import json
 import os
 import threading
 import time
@@ -12,13 +13,56 @@ import uvicorn
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
 import core
 
 BASE_DIR = Path(__file__).resolve().parent
 WEB_DIR = BASE_DIR / "web"
+# 页面里保存的后端设置 / API Key 只存在本机用户目录，不进仓库
+CONFIG_PATH = Path(os.environ.get("ANGLE_STUDIO_CONFIG", Path.home() / ".angle-studio" / "config.json"))
 
 app = FastAPI(title="Angle Studio", openapi_url="/openapi.json", docs_url=None, redoc_url=None)
+
+
+def _load_saved_settings():
+    try:
+        data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if data.get("backend") in ("local", "fal"):
+        core.IMAGE_BACKEND = data["backend"]
+    if isinstance(data.get("fal_key"), str):
+        core.FAL_KEY = data["fal_key"].strip()
+
+
+def _save_settings():
+    try:
+        CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        CONFIG_PATH.write_text(
+            json.dumps({"backend": core.IMAGE_BACKEND, "fal_key": core.FAL_KEY}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"无法保存设置：{exc}") from exc
+
+
+_load_saved_settings()
+
+
+def _settings_dict():
+    return {
+        "backend": core.IMAGE_BACKEND,
+        "has_fal_key": bool(core.FAL_KEY),
+        "fal_endpoint": core.FAL_ENDPOINT,
+        "comfyui_url": core.COMFYUI_URL,
+    }
+
+
+class SettingsPayload(BaseModel):
+    backend: str | None = None
+    fal_key: str | None = None
+    clear_fal_key: bool = False
 
 _tasks: dict = {}
 _lock = threading.Lock()
@@ -51,7 +95,26 @@ def _run_task(task_id, image_bytes, azimuth, elevation, distance, steps, cfg, se
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, **core.backend_status()}
+    return {"ok": True, **core.backend_status(), "has_fal_key": bool(core.FAL_KEY), "fal_endpoint": core.FAL_ENDPOINT}
+
+
+@app.get("/api/settings")
+def get_settings():
+    return _settings_dict()
+
+
+@app.post("/api/settings")
+def update_settings(payload: SettingsPayload):
+    backend = (payload.backend or core.IMAGE_BACKEND).strip().lower()
+    if backend not in ("local", "fal"):
+        raise HTTPException(status_code=400, detail="backend must be 'local' or 'fal'")
+    core.IMAGE_BACKEND = backend
+    if payload.clear_fal_key:
+        core.FAL_KEY = ""
+    elif payload.fal_key is not None and payload.fal_key.strip():
+        core.FAL_KEY = payload.fal_key.strip()
+    _save_settings()
+    return _settings_dict()
 
 
 @app.post("/api/generate")

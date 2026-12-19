@@ -107,31 +107,39 @@
       zoomHint: "点击放大",
       lightboxHint: "点击图片切换 1:1 原尺寸 · 点击空白处或按 Esc 关闭",
       closePreview: "关闭预览",
-      apiTitle: "API 接口",
-      apiSub: "在脚本或其他程序里通过 HTTP 调用同一套后端",
-      apiBase: "服务地址",
-      apiSchema: "OpenAPI 描述",
-      apiEpHealth: "服务与 ComfyUI 状态",
-      apiEpGenerate: "提交出图任务（multipart：image、azimuth、elevation、distance、steps、cfg，可选 seed）→ task_id",
-      apiEpTask: "查询任务：status、progress、elapsed、prompt、seed、pose、error",
-      apiEpImage: "任务完成后获取结果 PNG",
-      apiClose: "关闭 API 弹窗",
-      apiBackend: "后端",
-      apiBackendLocal: "本地 ComfyUI",
-      apiBackendCloud: "fal.ai 云端",
       statusCloudChecking: "检测云端 API…",
       statusCloudReady: "云端 API 就绪",
       statusCloudMissing: "云端 API 未配置",
       loadingLabelCloud: "云端 API 正在生成…",
       loadingSubCloud: "fal.ai 托管推理，通常约 10–30 秒",
-      toastNoCloud: "云端 API 未配置：请设置环境变量 FAL_KEY 后重启",
-      errCloud: "云端 API 请求被拒绝：请检查 FAL_KEY 或账户额度",
+      toastNoCloud: "云端 API 未配置：填写下方 fal.ai API Key 后保存即可",
+      errCloud: "云端 API 请求被拒绝：请检查 fal API Key 或账户额度",
+      settingsTitle: "推理设置",
+      settingsSub: "选择本地 ComfyUI 或 fal.ai 云端生成，保存后立即生效",
+      settingsBackend: "推理后端",
+      settingsFalKey: "fal.ai API Key",
+      settingsClose: "关闭设置",
+      backendLocalHint: "本地 ComfyUI：免费、离线、图片不出本机；需要本机 ComfyUI 与约 30GB 模型。",
+      backendFalHint: "fal.ai 云端：无需本地显卡和模型，按次计费、图片会上传到 fal；请填写下方 API Key。",
+      keyPlaceholder: "粘贴 fal.ai API Key",
+      keyPlaceholderSet: "已配置，留空保持不变",
+      keyConfigured: "当前状态：已配置 Key",
+      keyMissing: "当前状态：未配置 Key",
+      keyStorageHint: "Key 只保存在本机用户目录（~/.angle-studio/config.json），不会上传或写入仓库",
+      show: "显示",
+      hide: "隐藏",
+      clearKey: "清除",
+      saveSettings: "保存",
+      saved: "已保存",
+      settingsSaveFailed: "保存失败，请重试",
+      toastSettingsSaved: "设置已保存",
+      keyCleared: "已清除 Key",
+      statusClickTip: "点击打开推理设置",
       historyTitle: "最近生成",
       clearHistory: "清空",
       historyEmpty: "还没有记录",
       footNote: "Angle Studio · 全部在本机运行 · Qwen-Image-Edit-2511 + fal Multiple-Angles LoRA",
       toastCopied: "提示词已复制",
-      toastApiCopied: "代码已复制",
       toastNoImage: "请先上传一张图片",
       toastBadFile: "请选择图片文件（JPG / PNG / WebP）",
       toastTooBig: "图片太大（上限 20MB）",
@@ -192,31 +200,39 @@
       zoomHint: "Click to zoom",
       lightboxHint: "Click the image to toggle 1:1 · click outside or press Esc to close",
       closePreview: "Close preview",
-      apiTitle: "API access",
-      apiSub: "Call the same local backend over HTTP from your own scripts",
-      apiBase: "Base URL",
-      apiSchema: "OpenAPI schema",
-      apiEpHealth: "Server and ComfyUI status",
-      apiEpGenerate: "Submit a generation job (multipart: image, azimuth, elevation, distance, steps, cfg, optional seed) → task_id",
-      apiEpTask: "Poll a job: status, progress, elapsed, prompt, seed, pose, error",
-      apiEpImage: "Download the result PNG once done",
-      apiClose: "Close API dialog",
-      apiBackend: "Backend",
-      apiBackendLocal: "Local ComfyUI",
-      apiBackendCloud: "fal.ai cloud",
       statusCloudChecking: "Checking cloud API…",
       statusCloudReady: "Cloud API ready",
       statusCloudMissing: "Cloud API not configured",
       loadingLabelCloud: "Cloud API is generating…",
       loadingSubCloud: "Hosted on fal.ai — usually 10–30 s",
-      toastNoCloud: "Cloud API is not configured — set FAL_KEY and restart",
-      errCloud: "Cloud API request rejected — check FAL_KEY or account credits",
+      toastNoCloud: "Cloud API is not configured — enter your fal.ai API key below and save",
+      errCloud: "Cloud API request rejected — check your fal API key or account credits",
+      settingsTitle: "Inference settings",
+      settingsSub: "Choose local ComfyUI or fal.ai cloud generation — applies as soon as you save",
+      settingsBackend: "Backend",
+      settingsFalKey: "fal.ai API key",
+      settingsClose: "Close settings",
+      backendLocalHint: "Local ComfyUI: free, offline, images stay on this machine; requires local ComfyUI + ~30GB models.",
+      backendFalHint: "fal.ai cloud: no local GPU or models required, pay per use, images are uploaded to fal; enter your API key below.",
+      keyPlaceholder: "Paste your fal.ai API key",
+      keyPlaceholderSet: "Configured — leave blank to keep",
+      keyConfigured: "Status: key configured",
+      keyMissing: "Status: no key yet",
+      keyStorageHint: "The key is stored only on this machine (~/.angle-studio/config.json) and is never uploaded or committed",
+      show: "Show",
+      hide: "Hide",
+      clearKey: "Clear",
+      saveSettings: "Save",
+      saved: "Saved",
+      settingsSaveFailed: "Save failed, please retry",
+      toastSettingsSaved: "Settings saved",
+      keyCleared: "Key cleared",
+      statusClickTip: "Click to open inference settings",
       historyTitle: "Recent",
       clearHistory: "Clear",
       historyEmpty: "No results yet",
       footNote: "Angle Studio · 100% local · Qwen-Image-Edit-2511 + fal Multiple-Angles LoRA",
       toastCopied: "Prompt copied",
-      toastApiCopied: "Code copied",
       toastNoImage: "Upload an image first",
       toastBadFile: "Pick an image file (JPG / PNG / WebP)",
       toastTooBig: "Image is too large (max 20 MB)",
@@ -633,12 +649,17 @@
     comfyStatusText: $("#comfy-status-text"),
     langSwitch: $("#lang-switch"),
     themeToggle: $("#theme-toggle"),
-    apiBtn: $("#api-btn"),
-    apiModal: $("#api-modal"),
-    apiClose: $("#api-close"),
-    apiBaseUrl: $("#api-base-url"),
-    apiCode: $("#api-code"),
-    apiCopy: $("#api-copy"),
+    settingsBtn: $("#settings-btn"),
+    settingsModal: $("#settings-modal"),
+    settingsClose: $("#settings-close"),
+    backendSwitch: $("#backend-switch"),
+    backendHint: $("#backend-hint"),
+    falKeyInput: $("#fal-key-input"),
+    falKeyToggle: $("#fal-key-toggle"),
+    falKeyClear: $("#fal-key-clear"),
+    falKeyStatus: $("#fal-key-status"),
+    settingsSaved: $("#settings-saved"),
+    settingsSave: $("#settings-save"),
     dropzone: $("#dropzone"),
     fileInput: $("#file-input"),
     dzEmpty: $("#dz-empty"),
@@ -690,7 +711,6 @@
     loadingLabel: $("#loading-label"),
     loadingSub: $("#loading-sub"),
     progressFill: $("#progress-fill"),
-    apiBackend: $("#api-backend"),
     historyStrip: $("#history-strip"),
     historyEmpty: $("#history-empty"),
     btnClearHistory: $("#btn-clear-history"),
@@ -710,7 +730,10 @@
     history: [],
     activeHistoryId: null,
     current: null,
-    apiTab: "python",
+    settingsBackend: "local",
+    hasFalKey: false,
+    showFalKey: false,
+    settingsSavedTimer: null,
   };
 
   const t = (key) => I18N[state.lang][key];
@@ -954,105 +977,122 @@
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (!el.apiModal.classList.contains("hidden")) closeApiModal();
+      if (!el.settingsModal.classList.contains("hidden")) closeSettings();
       else closeLightbox();
     }
   });
 
   // ---------------------------------------------------------------------
-  // API 接口弹窗：展示服务地址、接口列表与可复制的 Python / cURL 示例
+  // 推理设置弹窗：切换 本地 ComfyUI / fal.ai 云端，并在页面里填写 fal API Key
   // ---------------------------------------------------------------------
-  const API_SNIPPETS = {
-    python: (base) => `import time, requests
-
-BASE = "${base}"
-
-with open("input.png", "rb") as f:
-    r = requests.post(f"{BASE}/api/generate", files={"image": ("input.png", f, "image/png")}, data={
-        "azimuth": 90,        # -180 ~ +180
-        "elevation": 0,       # -30 ~ +60
-        "distance": 1.0,      # 0.6 ~ 1.4
-        "steps": 4, "cfg": 1.0,
-    }, timeout=60)
-r.raise_for_status()
-task_id = r.json()["task_id"]
-
-while True:
-    task = requests.get(f"{BASE}/api/tasks/{task_id}", timeout=15).json()
-    if task["status"] == "done":
-        img = requests.get(f"{BASE}/api/tasks/{task_id}/image", timeout=60)
-        open("output.png", "wb").write(img.content)
-        print("saved output.png |", task["prompt"])
-        break
-    if task["status"] == "error":
-        raise SystemExit(task["error"])
-    print(f'{task["progress"]}%  {task["elapsed"]}s')
-    time.sleep(1)`,
-    curl: (base) => `# 1) submit a generation job
-curl -F "image=@input.png" -F "azimuth=90" -F "elevation=0" -F "distance=1.0" \\
-     -F "steps=4" -F "cfg=1.0" ${base}/api/generate
-# => {"task_id":"ab12cd34ef56"}
-
-# 2) poll the task until "status": "done"
-curl ${base}/api/tasks/ab12cd34ef56
-
-# 3) download the result image
-curl -o output.png ${base}/api/tasks/ab12cd34ef56/image
-
-# health check
-curl ${base}/api/health`,
-  };
-
-  function renderApiSnippet() {
-    const base = window.location.origin;
-    el.apiBaseUrl.textContent = base;
-    const cloud = state.backend === "fal";
-    el.apiBackend.textContent = `${t("apiBackend")}: ${t(cloud ? "apiBackendCloud" : "apiBackendLocal")}`;
-    el.apiModal.querySelectorAll(".api-tab-btns button").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.tab === state.apiTab);
+  function syncSettingsUI() {
+    const cloud = state.settingsBackend === "fal";
+    el.backendSwitch.querySelectorAll("button").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.backend === state.settingsBackend);
     });
-    el.apiCode.textContent = (API_SNIPPETS[state.apiTab] || API_SNIPPETS.python)(base);
+    el.backendHint.textContent = t(cloud ? "backendFalHint" : "backendLocalHint");
+    el.falKeyInput.type = state.showFalKey ? "text" : "password";
+    el.falKeyInput.placeholder = t(state.hasFalKey ? "keyPlaceholderSet" : "keyPlaceholder");
+    el.falKeyToggle.textContent = t(state.showFalKey ? "hide" : "show");
+    el.falKeyStatus.textContent = t(state.hasFalKey ? "keyConfigured" : "keyMissing");
+    el.falKeyStatus.classList.toggle("ok", state.hasFalKey);
+    el.falKeyStatus.classList.toggle("warn", !state.hasFalKey && cloud);
+    el.falKeyClear.disabled = !state.hasFalKey;
   }
 
-  function openApiModal() {
-    closeLightbox();
-    renderApiSnippet();
-    el.apiModal.classList.remove("hidden");
-    document.body.style.overflow = "hidden";
-    el.apiClose.focus();
-  }
-
-  function closeApiModal() {
-    if (el.apiModal.classList.contains("hidden")) return;
-    el.apiModal.classList.add("hidden");
-    document.body.style.overflow = "";
-    el.apiBtn.focus();
-  }
-
-  el.apiBtn.addEventListener("click", openApiModal);
-  el.apiClose.addEventListener("click", closeApiModal);
-  el.apiModal.addEventListener("click", (e) => {
-    if (e.target === el.apiModal) closeApiModal();
-  });
-  el.apiModal.querySelectorAll(".api-tab-btns button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.apiTab = btn.dataset.tab;
-      renderApiSnippet();
-    });
-  });
-  el.apiCopy.addEventListener("click", async () => {
-    const text = el.apiCode.textContent;
+  async function loadSettings() {
     try {
-      await navigator.clipboard.writeText(text);
+      const res = await fetch("/api/settings", { cache: "no-store" });
+      const data = await res.json();
+      state.settingsBackend = data.backend === "fal" ? "fal" : "local";
+      state.hasFalKey = Boolean(data.has_fal_key);
     } catch (err) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
+      // 读取失败时保持当前显示
     }
-    toast(t("toastApiCopied"));
+    syncSettingsUI();
+  }
+
+  async function openSettings() {
+    closeLightbox();
+    el.settingsSaved.classList.add("hidden");
+    el.falKeyInput.value = "";
+    state.showFalKey = false;
+    await loadSettings();
+    el.settingsModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    el.settingsClose.focus();
+  }
+
+  function closeSettings() {
+    if (el.settingsModal.classList.contains("hidden")) return;
+    el.settingsModal.classList.add("hidden");
+    document.body.style.overflow = "";
+    el.settingsBtn.focus();
+  }
+
+  async function saveSettings() {
+    const payload = { backend: state.settingsBackend };
+    const key = el.falKeyInput.value.trim();
+    if (key) payload.fal_key = key;
+    try {
+      const res = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error("save failed");
+      const data = await res.json();
+      state.settingsBackend = data.backend === "fal" ? "fal" : "local";
+      state.hasFalKey = Boolean(data.has_fal_key);
+      el.falKeyInput.value = "";
+      syncSettingsUI();
+      el.settingsSaved.classList.remove("hidden");
+      clearTimeout(state.settingsSavedTimer);
+      state.settingsSavedTimer = setTimeout(() => el.settingsSaved.classList.add("hidden"), 1800);
+      await refreshHealth();
+      toast(t("toastSettingsSaved"));
+    } catch (err) {
+      toast(t("settingsSaveFailed"));
+    }
+  }
+
+  el.settingsBtn.addEventListener("click", openSettings);
+  el.comfyStatus.addEventListener("click", openSettings);
+  el.settingsClose.addEventListener("click", closeSettings);
+  el.settingsModal.addEventListener("click", (e) => {
+    if (e.target === el.settingsModal) closeSettings();
+  });
+  el.backendSwitch.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-backend]");
+    if (!btn) return;
+    state.settingsBackend = btn.dataset.backend === "fal" ? "fal" : "local";
+    syncSettingsUI();
+  });
+  el.falKeyToggle.addEventListener("click", () => {
+    state.showFalKey = !state.showFalKey;
+    syncSettingsUI();
+  });
+  el.falKeyClear.addEventListener("click", async () => {
+    if (!state.hasFalKey) return;
+    try {
+      const res = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clear_fal_key: true }),
+      });
+      const data = await res.json();
+      state.hasFalKey = Boolean(data.has_fal_key);
+      el.falKeyInput.value = "";
+      syncSettingsUI();
+      await refreshHealth();
+      toast(t("keyCleared"));
+    } catch (err) {
+      toast(t("settingsSaveFailed"));
+    }
+  });
+  el.settingsSave.addEventListener("click", saveSettings);
+  el.falKeyInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") saveSettings();
   });
 
   function updateLoadingUI(elapsed, progress) {
@@ -1109,6 +1149,7 @@ curl ${base}/api/health`,
     document.body.classList.toggle("backend-fal", cloud);
     el.loadingLabel.textContent = t(cloud ? "loadingLabelCloud" : "loadingLabel");
     el.loadingSub.textContent = t(cloud ? "loadingSubCloud" : "loadingSub");
+    el.comfyStatus.title = t("statusClickTip");
     renderStatus();
   }
 
@@ -1118,6 +1159,7 @@ curl ${base}/api/health`,
       const data = await res.json();
       state.backend = data.backend === "fal" ? "fal" : "local";
       state.online = state.backend === "fal" ? Boolean(data.ready) : Boolean(data.comfyui);
+      if (typeof data.has_fal_key === "boolean") state.hasFalKey = data.has_fal_key;
     } catch (err) {
       state.online = false;
     }
@@ -1192,6 +1234,7 @@ curl ${base}/api/health`,
     }
     if (state.online === false) {
       toast(t(state.backend === "fal" ? "toastNoCloud" : "toastNoComfy"));
+      openSettings();
       return;
     }
 
@@ -1252,12 +1295,12 @@ curl ${base}/api/health`,
     el.seedInput.placeholder = t("seedPh");
     el.outMedia.setAttribute("aria-label", t("zoomHint"));
     el.lightboxClose.setAttribute("aria-label", t("closePreview"));
-    el.apiClose.setAttribute("aria-label", t("apiClose"));
     $$("#lang-switch button").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
     localStorage.setItem(LANG_KEY, state.lang);
 
     renderPresets();
     syncBackendUI();
+    syncSettingsUI();
     renderHistory();
     setTheme(state.theme);
     if (state.busy) el.generateBtn.querySelector("span").textContent = t("generating");
